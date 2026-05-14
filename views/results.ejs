@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Nearby Restrooms</title>
+
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+
+<h1>Nearby Inclusive Restrooms</h1>
+
+<a href="/">
+  Back Home
+</a>
+
+<hr>
+
+<% restrooms.forEach(restroom => { %>
+
+<div class="card">
+
+  <h2>
+    <%= restroom.name %>
+  </h2>
+
+  <p>
+    <%= restroom.street %>
+  </p>
+
+  <p>
+    <%= restroom.city %>,
+    <%= restroom.state %>
+  </p>
+
+  <p>
+    ADA Accessible:
+    <%= restroom.accessible %>
+  </p>
+
+  <p>
+    Unisex:
+    <%= restroom.unisex %>
+  </p>
+
+  <a
+    href="https://maps.google.com/?q=<%= restroom.latitude %>,<%= restroom.longitude %>"
+    target="_blank"
+  >
+    Open in Google Maps
+  </a>
+
+  <form action="/favorites/add" method="POST">
+
+    <input
+      type="hidden"
+      name="name"
+      value="<%= restroom.name %>"
+    >
+
+    <input
+      type="hidden"
+      name="street"
+      value="<%= restroom.street %>"
+    >
+
+    <input
+      type="hidden"
+      name="city"
+      value="<%= restroom.city %>"
+    >
+
+    <input
+      type="hidden"
+      name="state"
+      value="<%= restroom.state %>"
+    >
+
+    <br><br>
+
+    <button type="submit">
+      Save Favorite
+    </button>
+
+  <hr>
+
+  </form>
+
+</div>
+
+<% }) %>
+
+</body>
+</html>

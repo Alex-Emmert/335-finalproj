@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SafeSpace Finder</title>
+
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+
+<h1>SafeSpace Finder</h1>
+
+<div class="card">
+
+  <label for="lat">
+    Latitude (leave blank to auto-geolocate)
+  </label>
+
+  <input
+    type="text"
+    id="lat"
+    placeholder="e.g. 38.9897"
+  >
+
+  <br><br>
+
+  <label for="lng">
+    Longitude (leave blank to auto-geolocate)
+  </label>
+
+  <input
+    type="text"
+    id="lng"
+    placeholder="e.g. -76.9378"
+  >
+
+  <br><br>
+
+  <input type="checkbox" id="ada">
+  <label for="ada">ADA Accessible</label>
+
+  <input type="checkbox" id="unisex">
+  <label for="unisex">Unisex Only</label>
+
+  <br><br>
+
+  <button onclick="findNearby()">
+    Find Nearby Restrooms
+  </button>
+  
+  <br><br>
+
+    <a href="/favorites">
+    <button>
+        View Saved Favorites
+    </button>
+</a>
+
+</div>
+
+<script>
+
+async function findNearby() {
+
+  const latInput = document.getElementById("lat").value.trim();
+  const lngInput = document.getElementById("lng").value.trim();
+
+  // If user manually entered coordinates,
+  // use those instead of geolocation
+  if (latInput && lngInput) {
+
+    sendCoordinates(latInput, lngInput);
+
+    return;
+  }
+
+  // Otherwise use browser geolocation
+  navigator.geolocation.getCurrentPosition(
+
+    async (position) => {
+
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      sendCoordinates(lat, lng);
+    },
+
+    (error) => {
+
+      alert(
+        "Could not access location. Please enter latitude and longitude manually."
+      );
+
+      console.log(error);
+    }
+  );
+}
+
+async function sendCoordinates(lat, lng) {
+
+  try {
+
+    const response = await fetch("/restrooms/nearby", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        lat,
+        lng,
+        ada: document.getElementById("ada").checked,
+        unisex: document.getElementById("unisex").checked
+      })
+    });
+
+    const html = await response.text();
+
+    document.open();
+    document.write(html);
+    document.close();
+
+  } catch (err) {
+
+    console.log(err);
+
+    alert("Error contacting server.");
+  }
+}
+
+</script>
+
+</body>
+</html>
